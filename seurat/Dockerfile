@@ -7,7 +7,7 @@
 # ex. docker build -t seurat --build-arg SEURAT_REF="cran" --progress=plain .
 ####
 
-FROM rocker/tidyverse:4.6.1
+FROM rocker/r-ver:4.6.2
 
 ARG SEURAT_REF=cran
 

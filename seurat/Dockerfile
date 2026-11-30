@@ -18,6 +18,7 @@ RUN if [ "${SEURAT_REF}" != "dev" ] && [ "${SEURAT_REF}" != "cran" ]; then \
 # Set global R options
 RUN echo "options(repos = c(CRAN = 'https://cloud.r-project.org', satijalab = 'https://satijalab.r-universe.dev', bnprks = 'https://bnprks.r-universe.dev'))" >> "$(R RHOME)/etc/Rprofile.site"
 ENV R_PKG_INSTALL_ARGS="--no-html"
+ENV R_BIOC_VERSION=3.24
 
 # pak will automatically install system libraries from its req database
 # so here we only install minimal system dependencies that are not handled by pak

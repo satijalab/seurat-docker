@@ -52,19 +52,15 @@ options(repos=c(bnprks='https://bnprks.r-universe.dev', satijalab='https://satij
 pak::pkg_install(c('BPCells', 'presto'), ask = FALSE)" && \
     rm -rf /root/.cache/R /tmp/* /var/lib/apt/lists/*
 
-# Install SeuratData
-RUN Rscript -e "pak::pkg_install('satijalab/seurat-data', ask = FALSE)" && \
-    rm -rf /root/.cache/R /tmp/* /var/lib/apt/lists/*
-
-# Install Seurat
+# Install SeuratData, SeuratObject, Seurat
 RUN if [ "${SEURAT_REF}" = "cran" ]; then \
     # Stable, mirrors latest CRAN release (GitHub branch "cran")
     echo "\033[1;32mInstalling latest stable Seurat version\033[0m" && \
-    Rscript -e "pak::pkg_install(c('satijalab/seurat-object@cran','satijalab/seurat@cran'), ask = FALSE)"; \
+    Rscript -e "pak::pkg_install(c('satijalab/seurat-object@cran', 'satijalab/seurat@cran', 'satijalab/seurat-data'), ask = FALSE)"; \
 elif [ "${SEURAT_REF}" = "dev" ]; then \
     # Development (GitHub branch "main")
     echo "\033[1;32mInstalling development version of Seurat\033[0m" && \
-    Rscript -e "pak::pkg_install(c('satijalab/seurat-object@main','satijalab/seurat@main'), ask = FALSE)"; \
+    Rscript -e "pak::pkg_install(c('satijalab/seurat-object@main', 'satijalab/seurat@main', 'satijalab/seurat-data'), ask = FALSE)"; \
 fi && \
 rm -rf /root/.cache/R /tmp/* /var/lib/apt/lists/*
 

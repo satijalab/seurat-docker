@@ -35,21 +35,20 @@ ENV R_LIBS_USER=/usr/local/lib/R/custom-lib
 
 # Install Depends, Imports, Suggests and LinkingTo + development/documentation tools
 # graphics, grDevices, grid, stats, tools, and utils are base R packages so do not need to be installed separately
-RUN echo "Installing required dependencies via pak" && \
+RUN echo "Installing required dependencies and development tools via pak" && \
     Rscript -e "\
-pak::pkg_install(c('cluster','cowplot','fastDummies','fitdistrplus','future','future.apply', 'generics','ggplot2','ggrepel','ggridges','httr','ica', \
-    'igraph','irlba','jsonlite','KernSmooth','leidenbase','lifecycle','lmtest','MASS', 'Matrix','matrixStats','miniUI','parallelly','patchwork','pbapply', \
-    'plotly','pls','png','progressr', 'RANN','RColorBrewer','Rcpp','RcppAnnoy','RcppEigen','RcppHNSW','RcppProgress','RcppThread','reticulate','rlang', \
-    'ROCR','RSpectra','Rtsne','scales','scattermore','sctransform','shiny','spatstat.explore','spatstat.geom','tibble','uwot','ape','arrow','base64enc', \
-    'Biobase','BiocGenerics','blosc','circlize','ComplexHeatmap','data.table','DESeq2','DelayedArray','theislab/destiny@60d1159','enrichR','GenomicRanges', \
-    'GenomeInfoDb','glmGamPoi','ggrastr','harmony','hdf5r','IRanges','limma','magrittr','MAST', 'metap','mixtools','monocle','RBioFormats','rsvd','R.utils', \
-    'Rfast2','rtracklayer','S4Vectors','sf','sp','spls','SingleCellExperiment','SummarizedExperiment','testthat','VGAM','devtools','pkgdown'), ask = FALSE)" && \
+pak::pkg_install(c('cluster','cowplot','fastDummies','future','future.apply','generics','ggplot2','ggrepel','ggridges','httr','ica', \
+    'igraph','irlba','jsonlite','KernSmooth','lifecycle','MASS','Matrix','matrixStats','parallelly','patchwork','pbapply', \
+    'pls','png','progressr','RANN','RColorBrewer','Rcpp','RcppAnnoy','RcppEigen','RcppHNSW','RcppProgress','RcppThread','rlang','RSpectra', \
+    'Rtsne','scales','scattermore','sctransform','uwot','ape','arrow','base64enc','Biobase','blosc','circlize','ComplexHeatmap','data.table', \
+    'DelayedArray','DESeq2','destiny','enrichR','fitdistrplus','GenomicRanges','ggrastr','glmGamPoi','harmony','hdf5r','IRanges', \
+    'leidenbase','limma','lmtest','MAST','metap','miniUI','mixtools','monocle','plotly','R.utils','RBioFormats','reticulate','Rfast2','ROCR','rsvd', \
+    'S4Vectors','sf','shiny','SingleCellExperiment','sp','spatstat.explore','spatstat.geom','spls','SummarizedExperiment','testthat','VGAM', \
+    'devtools','pkgdown'), ask = FALSE)" && \
     rm -rf /root/.cache/R /tmp/* /var/lib/apt/lists/*
 
 RUN Rscript -e "\
-options(repos=c(bnprks='https://bnprks.r-universe.dev', \
-        satijalab='https://satijalab.r-universe.dev', \
-        cran='https://cloud.r-project.org')); \
+options(repos=c(bnprks='https://bnprks.r-universe.dev', satijalab='https://satijalab.r-universe.dev', cran='https://cloud.r-project.org')); \
 pak::pkg_install(c('BPCells', 'presto'), ask = FALSE)" && \
     rm -rf /root/.cache/R /tmp/* /var/lib/apt/lists/*
 

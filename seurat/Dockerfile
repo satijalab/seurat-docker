@@ -7,7 +7,7 @@
 # ex. docker build -t seurat --build-arg SEURAT_REF="cran" --progress=plain .
 ####
 
-FROM rocker/tidyverse:4.6.1
+FROM rocker/r-ver:4.6.2
 
 ARG SEURAT_REF=cran
 
@@ -18,6 +18,7 @@ RUN if [ "${SEURAT_REF}" != "dev" ] && [ "${SEURAT_REF}" != "cran" ]; then \
 # Set global R options
 RUN echo "options(repos = c(CRAN = 'https://cloud.r-project.org', satijalab = 'https://satijalab.r-universe.dev', bnprks = 'https://bnprks.r-universe.dev'))" >> "$(R RHOME)/etc/Rprofile.site"
 ENV R_PKG_INSTALL_ARGS="--no-html"
+ENV R_BIOC_VERSION=3.24
 
 # pak will automatically install system libraries from its req database
 # so here we only install minimal system dependencies that are not handled by pak
@@ -34,37 +35,32 @@ ENV R_LIBS_USER=/usr/local/lib/R/custom-lib
 
 # Install Depends, Imports, Suggests and LinkingTo + development/documentation tools
 # graphics, grDevices, grid, stats, tools, and utils are base R packages so do not need to be installed separately
-RUN echo "Installing required dependencies via pak" && \
+RUN echo "Installing required dependencies and development tools via pak" && \
     Rscript -e "\
-pak::pkg_install(c('cluster','cowplot','fastDummies','fitdistrplus','future','future.apply', 'generics','ggplot2','ggrepel','ggridges','httr','ica', \
-    'igraph','irlba','jsonlite','KernSmooth','leidenbase','lifecycle','lmtest','MASS', 'Matrix','matrixStats','miniUI','parallelly','patchwork','pbapply', \
-    'plotly','pls','png','progressr', 'RANN','RColorBrewer','Rcpp','RcppAnnoy','RcppEigen','RcppHNSW','RcppProgress','RcppThread','reticulate','rlang', \
-    'ROCR','RSpectra','Rtsne','scales','scattermore','sctransform','shiny','spatstat.explore','spatstat.geom','tibble','uwot','ape','arrow','base64enc', \
-    'Biobase','BiocGenerics','blosc','circlize','ComplexHeatmap','data.table','DESeq2','DelayedArray','theislab/destiny@60d1159','enrichR','GenomicRanges', \
-    'GenomeInfoDb','glmGamPoi','ggrastr','harmony','hdf5r','IRanges','limma','magrittr','MAST', 'metap','mixtools','monocle','RBioFormats','rsvd','R.utils', \
-    'Rfast2','rtracklayer','S4Vectors','sf','sp','spls','SingleCellExperiment','SummarizedExperiment','testthat','VGAM','devtools','pkgdown'), ask = FALSE)" && \
+pak::pkg_install(c('cluster','cowplot','fastDummies','future','future.apply','generics','ggplot2','ggrepel','ggridges','httr','ica', \
+    'igraph','irlba','jsonlite','KernSmooth','lifecycle','MASS','Matrix','matrixStats','parallelly','patchwork','pbapply', \
+    'pls','png','progressr','RANN','RColorBrewer','Rcpp','RcppAnnoy','RcppEigen','RcppHNSW','RcppProgress','RcppThread','rlang','RSpectra', \
+    'Rtsne','scales','scattermore','sctransform','uwot','ape','arrow','base64enc','Biobase','blosc','circlize','ComplexHeatmap','data.table', \
+    'DelayedArray','DESeq2','destiny','enrichR','fitdistrplus','GenomicRanges','ggrastr','glmGamPoi','harmony','hdf5r','IRanges', \
+    'leidenbase','limma','lmtest','MAST','metap','miniUI','mixtools','monocle','plotly','R.utils','RBioFormats','reticulate','Rfast2','ROCR','rsvd', \
+    'S4Vectors','sf','shiny','SingleCellExperiment','sp','spatstat.explore','spatstat.geom','spls','SummarizedExperiment','testthat','VGAM', \
+    'devtools','pkgdown'), ask = FALSE)" && \
     rm -rf /root/.cache/R /tmp/* /var/lib/apt/lists/*
 
 RUN Rscript -e "\
-options(repos=c(bnprks='https://bnprks.r-universe.dev', \
-        satijalab='https://satijalab.r-universe.dev', \
-        cran='https://cloud.r-project.org')); \
+options(repos=c(bnprks='https://bnprks.r-universe.dev', satijalab='https://satijalab.r-universe.dev', cran='https://cloud.r-project.org')); \
 pak::pkg_install(c('BPCells', 'presto'), ask = FALSE)" && \
     rm -rf /root/.cache/R /tmp/* /var/lib/apt/lists/*
 
-# Install SeuratData
-RUN Rscript -e "pak::pkg_install('satijalab/seurat-data', ask = FALSE)" && \
-    rm -rf /root/.cache/R /tmp/* /var/lib/apt/lists/*
-
-# Install Seurat
+# Install SeuratData, SeuratObject, Seurat
 RUN if [ "${SEURAT_REF}" = "cran" ]; then \
     # Stable, mirrors latest CRAN release (GitHub branch "cran")
     echo "\033[1;32mInstalling latest stable Seurat version\033[0m" && \
-    Rscript -e "pak::pkg_install(c('satijalab/seurat-object@cran','satijalab/seurat@cran'), ask = FALSE)"; \
+    Rscript -e "pak::pkg_install(c('satijalab/seurat-object@cran', 'satijalab/seurat@cran', 'satijalab/seurat-data'), ask = FALSE)"; \
 elif [ "${SEURAT_REF}" = "dev" ]; then \
     # Development (GitHub branch "main")
     echo "\033[1;32mInstalling development version of Seurat\033[0m" && \
-    Rscript -e "pak::pkg_install(c('satijalab/seurat-object@main','satijalab/seurat@main'), ask = FALSE)"; \
+    Rscript -e "pak::pkg_install(c('satijalab/seurat-object@main', 'satijalab/seurat@main', 'satijalab/seurat-data'), ask = FALSE)"; \
 fi && \
 rm -rf /root/.cache/R /tmp/* /var/lib/apt/lists/*
 
